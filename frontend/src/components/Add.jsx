@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import axiosInstance from '../axiosinterceptor';
 
 
 const Add = () => {
@@ -13,12 +14,34 @@ const Add = () => {
         status:'',
         imageUrl:''
     })
+    let location=useLocation()
+    useEffect(()=>{
+    if(location.state!=null){//to check state value null or not
+      setForm({...form,
+        title:location.state.product.title,
+        description:location.state.product.description,
+        status:location.state.product.status,
+        imageUrl:location.state.product.imageUrl
+      })
+    }
+  },[])
     const navigate=useNavigate()
 
     function submitValue(e){
         e.preventDefault()
-
-        axios.post('http://localhost:5300/route/add',form)
+        if(location.state!=null){
+      axiosInstance.put('http://localhost:5300/route/update/'+location.state.product._id,form)
+      .then((res)=>{
+        alert("Updated successfully")
+        // console.log('success')
+        navigate('/')
+      })
+      .catch((err)=>{
+        console.error(err)
+      })
+      }
+      else{
+        axiosInstance.post('http://localhost:5300/route/add',form)
         .then((response)=>{
             console.log('Form Submitted..',response.data)
             alert("Product added successfully")
@@ -29,7 +52,7 @@ const Add = () => {
             // navigate('/')
         })
     }
-
+  }
 
   return (
     <div style={{textAlign:"center",marginTop:"70px"}}>

@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Add from './components/Add'
 import Home from './components/Home'
 import { Route, Routes } from 'react-router-dom'
+import PrivateRoutes from './components/PrivateRoutes'
 
 const App = () => {
   return (
@@ -11,7 +12,9 @@ const App = () => {
       <Navbar/>
       <Routes>
       <Route path='/login' element={<Login/>}></Route>
-      <Route path='/add' element={<Add/>}></Route>
+      <Route element={<PrivateRoutes/>}>
+        <Route path='/add' element={<Add/>}></Route>
+      </Route>
       <Route path='/' element={<Home/>}></Route>
       </Routes>
     </div>

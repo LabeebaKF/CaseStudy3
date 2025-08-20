@@ -1,6 +1,20 @@
 const express=require('express')
 const router=express.Router()
 const addModels= require('../models/addModels')
+const jwt=require('jsonwebtoken')
+
+function verifyToken(req,res,next){
+    let token=req.headers.token
+    try{
+        if(!token)throw "Unauthorized access"
+        let payload=jwt.verify(token,"secret")
+        if(!payload)throw "Unauthorized access"
+        next()
+    }
+    catch(error){
+        res.json({message:error})
+    }
+}
 
 router.use(express.json())
 router.get('/', async(req,res)=>{
@@ -8,13 +22,13 @@ router.get('/', async(req,res)=>{
     res.json(product)
 })
 
-router.post('/add',async(req,res)=>{
+router.post('/add',verifyToken,async(req,res)=>{
     const newProduct=new addModels(req.body)
     await newProduct.save()
     res.json(newProduct)
 })
 
-router.put('/update/:id',async(req,res)=>{
+router.put('/update/:id',verifyToken,async(req,res)=>{
     try{
     const updateProduct=await addModels.findByIdAndUpdate(
         req.params.id,
@@ -30,7 +44,7 @@ catch(err){
    
 })
 
-router.delete('/delete/:id',async(req,res)=>{
+router.delete('/delete/:id',verifyToken,async(req,res)=>{
     await addModels.findByIdAndDelete(req.params.id)
     res.send("product deleted successfully")
 })
